@@ -1,0 +1,14 @@
+---
+interface Props {
+  status: "en ligne" | "en cours" | "archivé";
+}
+
+const { status } = Astro.props;
+const variant = { "en ligne": "online", "en cours": "wip", archivé: "archived" }[status];
+---
+
+<span class={`status status--${variant}`}>
+  <span class="status__dot" aria-hidden="true"></span>
+  <span class="visually-hidden">Statut :</span>
+  {status}
+</span>

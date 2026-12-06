@@ -1,0 +1,52 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import StatusBadge from "./StatusBadge.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { title, summary, status, tags, demo, repo, cover, featured } = project.data;
+const href = `/projets/${project.id}/`;
+---
+
+<li class:list={["card", { "card--featured": featured }]} data-tags={JSON.stringify(tags)}>
+  <article class="card__body">
+    {cover && <Image class="card__cover" src={cover} alt="" width={640} loading="lazy" />}
+    <div class="card__meta">
+      <StatusBadge status={status} />
+      {featured && <span class="card__featured">À la une</span>}
+    </div>
+    <h3 class="card__title">
+      <a href={href}>{title}</a>
+    </h3>
+    <p class="card__summary">{summary}</p>
+    {
+      tags.length > 0 && (
+        <ul class="tags" aria-label="Thèmes">
+          {tags.map((tag) => (
+            <li class="tag">{tag}</li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      (demo || repo) && (
+        <p class="card__links">
+          {demo && (
+            <a href={demo}>
+              Démo<span class="visually-hidden"> de {title}</span>
+            </a>
+          )}
+          {repo && (
+            <a href={repo}>
+              Code<span class="visually-hidden"> de {title}</span>
+            </a>
+          )}
+        </p>
+      )
+    }
+  </article>
+</li>

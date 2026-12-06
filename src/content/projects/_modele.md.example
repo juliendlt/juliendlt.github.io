@@ -1,0 +1,63 @@
+---
+# Modèle de projet : copier ce fichier en `src/content/projects/<slug>.md`.
+# Le nom du fichier (sans `.md`) donne l'URL de la page : /projets/<slug>/.
+# Utiliser des minuscules, des chiffres et des tirets (ex. `qualite-air.md`).
+# Ce fichier `.example` n'est pas chargé par le site.
+
+# Titre affiché sur la carte et en tête de la page projet.
+title: "Nom du projet"
+
+# Une phrase qui dit ce que fait le projet.
+summary: "Pipeline qui ingère ..., les transforme ... et les publie ..."
+
+# Date de début du projet (AAAA-MM-JJ). Sert au tri et à l'affichage « Depuis ... ».
+date: 2026-01-15
+
+# Une seule valeur parmi : "en ligne", "en cours", "archivé".
+status: "en cours"
+
+# Thèmes : servent au filtre de l'accueil. Réutiliser les libellés existants
+# (Data Engineering, Lakehouse, Spark, Delta Lake, Open data, CI/CD...).
+tags:
+  - Data Engineering
+  - Spark
+
+# Technologies affichées sur la page projet.
+stack:
+  - Python
+  - PySpark
+
+# Liens optionnels (URL complètes en https). Supprimer la ligne si absent.
+repo: "https://github.com/juliendlt/<depot>"
+demo: "https://juliendlt.github.io/<depot>/"
+
+# true : la démo est intégrée dans une iframe sur la page projet (`demo` obligatoire).
+# Laisser false si le site de démo interdit l'intégration (en-tête X-Frame-Options).
+embed: false
+
+# Image optionnelle, chemin relatif à ce fichier (ex. placer l'image dans
+# src/content/projects/images/). Supprimer la ligne si absent.
+# cover: "./images/nom-du-projet.png"
+
+# Ordre d'affichage croissant (1 en premier). Les projets « featured » passent devant.
+order: 10
+
+# true : projet mis en avant (bandeau « À la une », affiché en premier).
+featured: false
+---
+
+## Le besoin
+
+Quel problème le projet résout, pour qui.
+
+## L'architecture
+
+Les grandes briques et les choix structurants.
+
+## Les données
+
+Les sources, leur volume, leurs licences.
+
+## Ce que montre la démo
+
+Ce que le visiteur peut voir ou manipuler.

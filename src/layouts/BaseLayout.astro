@@ -1,0 +1,78 @@
+---
+import "../styles/global.css";
+import { profile } from "../data/profile";
+
+interface Props {
+  /** Titre de la page, sans le nom du site. Absent sur l'accueil. */
+  title?: string;
+  description?: string;
+  /** Type Open Graph : `website` pour l'accueil, `article` pour un projet. */
+  ogType?: "website" | "article";
+  /** URL absolue ou relative d'une image d'aperçu. */
+  image?: string;
+}
+
+const { title, description = profile.description, ogType = "website", image } = Astro.props;
+const siteName = `${profile.name} – ${profile.title}`;
+const fullTitle = title ? `${title} | ${profile.name}` : siteName;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = image ? new URL(image, Astro.site).href : undefined;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0b6e8a" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content={title ?? siteName} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    <meta name="twitter:card" content={imageUrl ? "summary_large_image" : "summary"} />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="site-header__brand" href="/">{profile.name}</a>
+        <nav aria-label="Navigation principale">
+          <ul class="site-nav">
+            <li><a href="/#projets">Projets</a></li>
+            {
+              profile.links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>
+          © {year} {profile.name} · Site statique construit avec Astro ·
+          <a href={profile.sourceRepo}>code source</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
