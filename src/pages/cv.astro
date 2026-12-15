@@ -1,0 +1,231 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { profile } from "../data/profile";
+import {
+  certifications,
+  kindLabels,
+  languages,
+  skills,
+  sortedTimeline,
+  summary,
+} from "../data/cv";
+
+const kinds = [...new Set(sortedTimeline.map((entry) => entry.kind))];
+---
+
+<BaseLayout
+  title="CV"
+  description={`CV de ${profile.name}, ${profile.title} : expériences, formation, certification Databricks et compétences.`}
+>
+  <section class="hero hero--compact" aria-labelledby="titre-cv">
+    <div class="container">
+      <p class="eyebrow">Curriculum vitæ</p>
+      <h1 id="titre-cv" class="hero__name">{profile.name}</h1>
+      <p class="cv-title">{profile.title}</p>
+      <p class="cv-summary">{summary}</p>
+      <ul class="hero__links">
+        <li>
+          <a class="button button--primary" href={profile.cvPdf} download>
+            <Icon name="download" />
+            Télécharger le CV<span class="visually-hidden"> (PDF)</span>
+          </a>
+        </li>
+        {
+          profile.links.map((link) => (
+            <li>
+              <a class="button" href={link.href} rel="me noopener">
+                {link.label}
+                <Icon name="external" size={14} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <div class="container cv">
+    <section class="cv__main" aria-labelledby="titre-parcours">
+      <header class="cv__head">
+        <h2 id="titre-parcours">Parcours</h2>
+        <div class="cv__tools" data-cv-tools hidden>
+          <ul class="filters__list" role="group" aria-label="Filtrer le parcours">
+            <li>
+              <button type="button" class="filter" data-kind="" aria-pressed="true">Tout</button>
+            </li>
+            {
+              kinds.map((kind) => (
+                <li>
+                  <button type="button" class="filter" data-kind={kind} aria-pressed="false">
+                    {kindLabels[kind]}s
+                  </button>
+                </li>
+              ))
+            }
+          </ul>
+          <button type="button" class="text-button" data-toggle-all aria-pressed="false">Tout déplier</button>
+          <p class="visually-hidden" aria-live="polite" data-cv-status></p>
+        </div>
+      </header>
+
+      <ol class="timeline" data-timeline>
+        {
+          sortedTimeline.map((entry, index) => (
+            <li class:list={["timeline__item", { "timeline__item--current": entry.current }]} data-kind={entry.kind}>
+              <details class="entry" open={index === 0}>
+                <summary class="entry__summary">
+                  <span class="entry__period">{entry.period}</span>
+                  <span class="entry__heading">
+                    <span class="entry__org">{entry.org}</span>
+                    <span class="entry__role">
+                      {entry.role}
+                      {entry.contract && <span class="entry__contract">{entry.contract}</span>}
+                    </span>
+                  </span>
+                  <span class="entry__kind">{kindLabels[entry.kind]}</span>
+                  <span class="entry__chevron">
+                    <Icon name="chevron" size={18} />
+                  </span>
+                </summary>
+                <div class="entry__content">
+                  <p>{entry.summary}</p>
+                  {
+                    entry.highlights && (
+                      <ul class="entry__highlights">
+                        {entry.highlights.map((highlight) => (
+                          <li>{highlight}</li>
+                        ))}
+                      </ul>
+                    )
+                  }
+                  {
+                    entry.tags && (
+                      <ul class="tags tags--stack" aria-label="Mots-clés">
+                        {entry.tags.map((tag) => (
+                          <li class="tag">{tag}</li>
+                        ))}
+                      </ul>
+                    )
+                  }
+                </div>
+              </details>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <aside class="cv__aside">
+      <section class="panel panel--accent" aria-labelledby="titre-certifications" data-reveal>
+        <h2 id="titre-certifications" class="panel__title">Certification</h2>
+        <ul class="certs">
+          {
+            certifications.map((certification) => (
+              <li class="cert">
+                <span class="cert__seal">
+                  <Icon name="award" size={22} />
+                </span>
+                <div>
+                  <p class="cert__name">{certification.name}</p>
+                  <p class="cert__meta">
+                    {certification.issuer}
+                    {certification.date && ` · ${certification.date}`}
+                  </p>
+                  {
+                    certification.url && (
+                      <a class="cert__link" href={certification.url} rel="noopener">
+                        Vérifier le certificat
+                        <Icon name="external" size={13} />
+                      </a>
+                    )
+                  }
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="titre-competences" data-reveal>
+        <h2 id="titre-competences" class="panel__title">Compétences</h2>
+        {
+          skills.map((group) => (
+            <div class="skill-group">
+              <h3>{group.label}</h3>
+              <ul class="tags tags--stack">
+                {group.items.map((item) => (
+                  <li class="tag">{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="panel" aria-labelledby="titre-langues" data-reveal>
+        <h2 id="titre-langues" class="panel__title">Langues</h2>
+        <dl class="languages">
+          {
+            languages.map((language) => (
+              <div>
+                <dt>{language.name}</dt>
+                <dd>{language.level}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </aside>
+  </div>
+</BaseLayout>
+
+<script>
+  // Sans JavaScript, le parcours reste entièrement lisible : chaque entrée est un <details>.
+  const tools = document.querySelector<HTMLElement>("[data-cv-tools]");
+  const items = document.querySelectorAll<HTMLElement>("[data-timeline] > [data-kind]");
+  const entries = document.querySelectorAll<HTMLDetailsElement>("[data-timeline] details");
+  const status = document.querySelector<HTMLElement>("[data-cv-status]");
+
+  if (tools) {
+    tools.hidden = false;
+
+    // Filtre : tout, expériences ou formations.
+    const filters = tools.querySelectorAll<HTMLButtonElement>("button[data-kind]");
+    filters.forEach((button) => {
+      button.addEventListener("click", () => {
+        const kind = button.dataset.kind ?? "";
+        filters.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+
+        let visible = 0;
+        items.forEach((item) => {
+          const show = kind === "" || item.dataset.kind === kind;
+          item.hidden = !show;
+          if (show) visible += 1;
+        });
+        if (status) status.textContent = `${visible} étape${visible > 1 ? "s" : ""} affichée${visible > 1 ? "s" : ""}`;
+      });
+    });
+
+    // Bouton « Tout déplier / Tout replier », tenu à jour quand une entrée est ouverte à la main.
+    const toggleAll = tools.querySelector<HTMLButtonElement>("[data-toggle-all]");
+    const allOpen = () => [...entries].every((entry) => entry.open);
+    const refresh = () => {
+      if (!toggleAll) return;
+      const open = allOpen();
+      toggleAll.textContent = open ? "Tout replier" : "Tout déplier";
+      toggleAll.setAttribute("aria-pressed", String(open));
+    };
+
+    toggleAll?.addEventListener("click", () => {
+      const open = !allOpen();
+      entries.forEach((entry) => (entry.open = open));
+      refresh();
+    });
+    entries.forEach((entry) => entry.addEventListener("toggle", refresh));
+    refresh();
+  }
+
+  // À l'impression, toutes les entrées sont dépliées.
+  window.addEventListener("beforeprint", () => entries.forEach((entry) => (entry.open = true)));
+</script>

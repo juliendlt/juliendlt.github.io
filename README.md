@@ -1,8 +1,8 @@
 # Portfolio – Julien Delmotte, Data Engineer
 
 Site statique publié sur <https://juliendlt.github.io>, construit avec
-[Astro](https://astro.build) et du CSS natif. Aucune police externe, aucun
-traceur.
+[Astro](https://astro.build) et du CSS natif. Polices auto-hébergées
+(Fontsource), aucun appel externe, aucun traceur.
 
 ## Lancer en local
 
@@ -22,24 +22,33 @@ src/
   content.config.ts         schéma de la collection « projects » (zod)
   content/projects/         un fichier Markdown par projet
     _modele.md.example      modèle commenté, non chargé par le site
-  data/profile.ts           nom, titre, présentation, liens (à personnaliser)
+  data/profile.ts           nom, titre, présentation, liens, chemin du CV PDF
+  data/cv.ts                contenu du CV : parcours, certifications, compétences
   layouts/BaseLayout.astro  gabarit commun : <head>, meta Open Graph, en-tête, pied
-  components/               carte de projet, badge de statut
+  components/               carte de projet, badge de statut, icônes
   lib/projects.ts           tri des projets, format des dates
   pages/
     index.astro             accueil : présentation et grille des projets
+    cv.astro                CV interactif : /cv/
     projets/[slug].astro    page d'un projet : /projets/<slug>/
     404.astro               page introuvable
   styles/global.css         styles, thème clair et sombre
-public/                     fichiers servis tels quels (favicon)
+public/                     fichiers servis tels quels (favicon, CV PDF)
 .github/workflows/deploy.yml  build et publication GitHub Pages
 ```
 
 ## Personnaliser le profil
 
 Tout se trouve dans `src/data/profile.ts` : présentation (2 à 3 phrases),
-description pour les moteurs de recherche, liens. Les liens LinkedIn et e-mail
-sont commentés : les décommenter et les compléter.
+description pour les moteurs de recherche, liens (LinkedIn, GitHub).
+
+## Mettre à jour le CV
+
+- **CV interactif** (`/cv/`) : modifier `src/data/cv.ts` (parcours,
+  certifications, compétences, langues). Une certification peut
+  recevoir une date (`date`) et un lien de vérification (`url`).
+- **CV PDF** : remplacer `public/CV_Julien_Delmotte.pdf`. Le chemin est défini
+  par `cvPdf` dans `src/data/profile.ts`.
 
 ## Ajouter un projet
 
@@ -54,7 +63,7 @@ sont commentés : les décommenter et les compléter.
    | `summary`  | oui         | une phrase                                                 |
    | `date`     | oui         | date de début, `AAAA-MM-JJ`                                |
    | `status`   | oui         | `"en ligne"`, `"en cours"` ou `"archivé"`                  |
-   | `tags`     | non         | thèmes, utilisés par le filtre de l'accueil                |
+   | `tags`     | non         | thèmes, affichés sur la page du projet                     |
    | `stack`    | non         | technologies                                               |
    | `repo`     | non         | URL du code source                                         |
    | `demo`     | non         | URL de la démo                                             |
@@ -67,7 +76,7 @@ sont commentés : les décommenter et les compléter.
 4. Vérifier avec `npm run build` : un champ manquant ou invalide arrête le build
    avec un message qui nomme le fichier et le champ.
 
-Rien d'autre à modifier : l'accueil, le filtre par thème et la page du projet
+Rien d'autre à modifier : l'accueil et la page du projet
 sont générés à partir de la collection. Pour retirer un projet, supprimer son
 fichier (ou passer son statut à `"archivé"` pour le garder visible).
 
