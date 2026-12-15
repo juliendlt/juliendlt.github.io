@@ -1,6 +1,7 @@
 /**
  * Profil affiché sur le site : nom, titre, présentation et liens.
  * Toutes les informations personnelles sont centralisées ici.
+ * Le détail du parcours (expériences, formation, certifications) est dans `cv.ts`.
  */
 
 export interface ProfileLink {
@@ -10,25 +11,27 @@ export interface ProfileLink {
 
 export const profile = {
   name: "Julien Delmotte",
+  initials: "JD",
   title: "Data Engineer",
 
-  // À personnaliser : présentation affichée en tête de l'accueil (2 à 3 phrases).
+  // Présentation affichée en tête de l'accueil (2 à 3 phrases).
   intro: [
     "Je conçois des pipelines de données fiables, de l'ingestion brute à la donnée prête à l'analyse.",
     "J'aime les architectures simples, testées et documentées, construites avec Spark, Delta Lake et des outils open source.",
-    "Ce site présente mes projets, avec leur code source et des démos en ligne.",
   ],
 
-  // À personnaliser : description courte pour les moteurs de recherche et les aperçus de liens.
+  // Description courte pour les moteurs de recherche et les aperçus de liens.
   description:
     "Portfolio de Julien Delmotte, Data Engineer : projets de pipelines de données, lakehouse et visualisation, avec code et démos.",
 
+  // Liens externes, affichés dans l'en-tête, l'accueil, le CV et le pied de page.
   links: [
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/julien-delmotte-5423a2254/" },
     { label: "GitHub", href: "https://github.com/juliendlt" },
-    // À personnaliser : décommenter et compléter avec les vraies adresses.
-    // { label: "LinkedIn", href: "https://www.linkedin.com/in/<identifiant>/" },
-    // { label: "E-mail", href: "mailto:<adresse>" },
   ] satisfies ProfileLink[],
+
+  // CV au format PDF, servi depuis `public/`.
+  cvPdf: "/CV_Julien_Delmotte.pdf",
 
   // Dépôt du code source de ce site, cité en pied de page.
   sourceRepo: "https://github.com/juliendlt/juliendlt.github.io",

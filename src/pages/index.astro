@@ -1,70 +1,112 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ProjectCard from "../components/ProjectCard.astro";
+import Icon from "../components/Icon.astro";
 import { profile } from "../data/profile";
+import { certifications, sortedTimeline } from "../data/cv";
 import { getSortedProjects } from "../lib/projects";
 
 const projects = await getSortedProjects();
-const tags = [...new Set(projects.flatMap((project) => project.data.tags))].sort((a, b) =>
-  a.localeCompare(b, "fr"),
-);
+
+const currentJob = sortedTimeline.find((entry) => entry.kind === "experience");
+const school = sortedTimeline.find((entry) => entry.kind === "formation");
 ---
 
 <BaseLayout>
   <section class="hero" aria-labelledby="titre-profil">
-    <div class="container">
-      <h1 id="titre-profil" class="hero__name">{profile.name}</h1>
-      <p class="hero__title">{profile.title}</p>
-      <!-- À personnaliser : la présentation se modifie dans src/data/profile.ts -->
-      <div class="hero__intro">
-        {profile.intro.map((sentence) => <p>{sentence}</p>)}
+    <div class="container hero__grid">
+      <div class="hero__main">
+        <p class="eyebrow">
+          <span class="pulse" aria-hidden="true"></span>
+          {profile.title}
+        </p>
+        <h1 id="titre-profil" class="hero__name">{profile.name}</h1>
+        <!-- La présentation se modifie dans src/data/profile.ts -->
+        <div class="hero__intro">
+          {profile.intro.map((sentence) => <p>{sentence}</p>)}
+        </div>
+        <ul class="hero__links">
+          <li>
+            <a class="button button--primary" href="/cv/">
+              Voir mon CV
+              <Icon name="arrow" />
+            </a>
+          </li>
+          <li>
+            <a class="button" href={profile.cvPdf} download>
+              <Icon name="download" />
+              Télécharger le CV<span class="visually-hidden"> (PDF)</span>
+            </a>
+          </li>
+          {
+            profile.links.map((link) => (
+              <li>
+                <a class="button button--ghost" href={link.href} rel="me noopener">
+                  {link.label}
+                  <Icon name="external" size={14} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
-      <ul class="hero__links">
-        {
-          profile.links.map((link) => (
-            <li>
-              <a class="button" href={link.href}>
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+
+      <aside class="brief" aria-labelledby="titre-bref">
+        <h2 id="titre-bref" class="brief__title">En bref</h2>
+        <dl class="brief__list">
+          {
+            currentJob && (
+              <div>
+                <dt>Aujourd'hui</dt>
+                <dd>
+                  {currentJob.role}
+                  <span>{currentJob.contract}, depuis {currentJob.period.split(" – ")[0].toLowerCase()}</span>
+                </dd>
+              </div>
+            )
+          }
+          {
+            school && (
+              <div>
+                <dt>Formation</dt>
+                <dd>
+                  {school.role}
+                  <span>{school.org}</span>
+                </dd>
+              </div>
+            )
+          }
+          {
+            certifications.map((certification) => (
+              <div>
+                <dt>Certification</dt>
+                <dd>
+                  {certification.name}
+                  <span>{certification.issuer}</span>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <a class="brief__more" href="/cv/">
+          Parcours complet
+          <Icon name="arrow" size={15} />
+        </a>
+      </aside>
     </div>
   </section>
 
-  <section id="projets" class="projects" aria-labelledby="titre-projets">
+  <section id="projets" class="section" aria-labelledby="titre-projets">
     <div class="container">
-      <h2 id="titre-projets">Projets</h2>
-
-      {
-        tags.length > 1 && (
-          <div class="filters" data-filters hidden>
-            <p id="titre-filtre" class="filters__label">
-              Filtrer par thème
-            </p>
-            <ul class="filters__list" role="group" aria-labelledby="titre-filtre">
-              <li>
-                <button type="button" class="filter" data-tag="" aria-pressed="true">
-                  Tous
-                </button>
-              </li>
-              {tags.map((tag) => (
-                <li>
-                  <button type="button" class="filter" data-tag={tag} aria-pressed="false">
-                    {tag}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p class="visually-hidden" aria-live="polite" data-filter-status />
-          </div>
-        )
-      }
+      <header class="section__head" data-reveal>
+        <p class="eyebrow">Réalisations</p>
+        <h2 id="titre-projets">Projets</h2>
+        <p class="section__lead">Des projets personnels, avec leur code source et une démo en ligne.</p>
+      </header>
 
       {
         projects.length > 0 ? (
-          <ul class="grid" data-projects>
+          <ul class="grid">
             {projects.map((project) => (
               <ProjectCard project={project} />
             ))}
@@ -75,35 +117,28 @@ const tags = [...new Set(projects.flatMap((project) => project.data.tags))].sort
       }
     </div>
   </section>
+
+  <section class="section" aria-labelledby="titre-parcours">
+    <div class="container">
+      <div class="callout" data-reveal>
+        <div>
+          <p class="eyebrow">Parcours</p>
+          <h2 id="titre-parcours">Expériences, formation et certification</h2>
+          <p class="section__lead">
+            Le CV se consulte en ligne, avec le détail de chaque poste, ou se télécharge au format PDF.
+          </p>
+        </div>
+        <p class="callout__actions">
+          <a class="button button--primary" href="/cv/">
+            CV interactif
+            <Icon name="arrow" />
+          </a>
+          <a class="button" href={profile.cvPdf} download>
+            <Icon name="download" />
+            PDF
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
-
-<script>
-  // Filtre par thème : sans JavaScript, le bloc reste masqué et tous les projets sont affichés.
-  const filters = document.querySelector<HTMLElement>("[data-filters]");
-  const cards = document.querySelectorAll<HTMLElement>("[data-projects] > [data-tags]");
-  const status = document.querySelector<HTMLElement>("[data-filter-status]");
-
-  if (filters) {
-    filters.hidden = false;
-    const buttons = filters.querySelectorAll<HTMLButtonElement>("button[data-tag]");
-
-    buttons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const tag = button.dataset.tag ?? "";
-        buttons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
-
-        let visible = 0;
-        cards.forEach((card) => {
-          const cardTags: string[] = JSON.parse(card.dataset.tags ?? "[]");
-          const show = tag === "" || cardTags.includes(tag);
-          card.hidden = !show;
-          if (show) visible += 1;
-        });
-
-        if (status) {
-          status.textContent = `${visible} projet${visible > 1 ? "s" : ""} affiché${visible > 1 ? "s" : ""}`;
-        }
-      });
-    });
-  }
-</script>
